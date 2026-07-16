@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>What's a persona? — a stance-selector for AI advisors</title>
+<meta name="description" content="A persona is a stance-selector, not a knowledge-amplifier. It doesn't make an AI smarter — it lets you choose which perspective your advisor wears while you stay the judge. The schema, explained, with one worked example." />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="What's a persona? — a stance-selector for AI advisors" />
+<meta property="og:description" content="A persona doesn't make an AI smarter. It lets you choose which perspective your advisor wears — while you stay the judge. The schema, explained, with one worked example." />
+<style>
+  :root{
+    --bg:#f6f4ef; --card:#fffdf9; --ink:#23201b; --soft:#5c564c; --faint:#8a8377;
+    --line:#e5e0d5; --line2:#efeae0; --accent:#6a4bd6; --accent-soft:#efeafc;
+    --shadow:0 1px 2px rgba(40,34,22,.04), 0 8px 24px rgba(40,34,22,.06);
+    --maxw:680px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#17161a; --card:#201f25; --ink:#eae7e0; --soft:#b3ada2; --faint:#847e73;
+      --line:#312f38; --line2:#2a2930; --accent:#a58cff; --accent-soft:#26223a;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.62; font-size:17px;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:56px 22px 88px}
+  .eyebrow{
+    font-size:12px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--accent); font-weight:700; margin:0 0 14px;
+  }
+  h1{
+    font-family:Georgia,"Iowan Old Style","Times New Roman",serif;
+    font-weight:600; font-size:clamp(30px,6vw,42px); line-height:1.12;
+    letter-spacing:-.01em; margin:0 0 20px;
+  }
+  .lead{font-size:19px; color:var(--ink); margin:0 0 18px}
+  .lead strong{font-weight:650}
+  p{margin:0 0 16px}
+  a{color:var(--accent); text-decoration:none; border-bottom:1px solid transparent; transition:border-color .15s}
+  a:hover{border-bottom-color:var(--accent)}
+  .sub{color:var(--soft)}
+  .defn{
+    background:var(--card); border:1px solid var(--line); border-left:3px solid var(--accent);
+    border-radius:12px; padding:20px 22px; margin:0 0 22px; box-shadow:var(--shadow);
+  }
+  .defn .oneliner{
+    font-family:Georgia,"Iowan Old Style",serif; font-size:20px; line-height:1.4;
+    margin:0 0 12px;
+  }
+  .defn p:last-child{margin-bottom:0}
+  .thesis{
+    margin:30px 0 8px; padding:22px; border-radius:12px;
+    background:var(--accent-soft); border:1px solid var(--line);
+  }
+  .thesis .tag{font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); font-weight:700; margin:0 0 8px}
+  .thesis .big{font-size:20px; font-weight:600; margin:0 0 12px; line-height:1.35}
+  .thesis p{margin:0; color:var(--soft); font-size:15.5px}
+  .cite{font-size:14.5px}
+  h2{
+    font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--faint);
+    font-weight:700; margin:46px 0 6px; padding-bottom:10px; border-bottom:1px solid var(--line);
+  }
+  .h2note{color:var(--soft); font-size:15px; margin:12px 0 20px}
+  details{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    margin:0 0 12px; overflow:hidden; box-shadow:var(--shadow);
+  }
+  details[open]{border-color:var(--accent)}
+  summary{
+    list-style:none; cursor:pointer; padding:16px 18px; display:flex; gap:14px; align-items:baseline;
+  }
+  summary::-webkit-details-marker{display:none}
+  .chev{color:var(--accent); font-size:13px; transition:transform .18s ease; margin-top:2px; flex:0 0 auto}
+  details[open] .chev{transform:rotate(90deg)}
+  .sm-txt{flex:1 1 auto}
+  .sm-name{font-weight:650; font-size:16.5px}
+  .sm-gist{color:var(--soft); font-size:15px; margin-top:2px}
+  .body{padding:2px 18px 18px 46px}
+  .body p{margin:0 0 12px; font-size:15.5px}
+  .body p:last-child{margin-bottom:0}
+  .body .flow{
+    display:inline-flex; flex-wrap:wrap; gap:8px; align-items:center; margin:2px 0 6px;
+    font-size:13px;
+  }
+  .pill{
+    background:var(--accent-soft); color:var(--accent); border:1px solid var(--line);
+    padding:3px 10px; border-radius:20px; font-weight:650; letter-spacing:.01em;
+  }
+  .arrow{color:var(--faint)}
+  .spine{
+    font-size:14.5px; color:var(--soft); margin:0 0 18px; padding:14px 16px;
+    background:var(--card); border:1px dashed var(--line); border-radius:10px;
+  }
+  .spine strong{color:var(--ink)}
+  /* worked example */
+  .ex-card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:22px 22px 8px; box-shadow:var(--shadow); margin:0 0 20px;
+  }
+  .ex-name{font-family:Georgia,serif; font-size:22px; font-weight:600; margin:0 0 2px}
+  .ex-when{color:var(--soft); font-size:15px; margin:0 0 18px}
+  .field{margin:0 0 16px}
+  .field .k{font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:700; margin:0 0 5px}
+  .field .v{font-size:15.5px; color:var(--ink)}
+  .modes{display:flex; flex-wrap:wrap; gap:8px}
+  .mode{border:1px solid var(--line); border-radius:8px; padding:5px 11px; font-size:14px; font-weight:600}
+  .mode .mn{color:var(--ink)} .mode .md{color:var(--faint); font-weight:500}
+  .demo-q{
+    font-size:17px; margin:26px 0 4px; font-weight:600;
+  }
+  .demo-q .lbl{font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint); font-weight:700; display:block; margin-bottom:6px}
+  .demo-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:16px 0 10px}
+  @media (max-width:560px){ .demo-grid{grid-template-columns:1fr} }
+  .ans{border:1px solid var(--line); border-radius:12px; padding:16px 16px 14px; background:var(--card)}
+  .ans.eng{border-top:3px solid var(--accent)}
+  .ans.com{border-top:3px solid #d98a3d}
+  @media (prefers-color-scheme: dark){ .ans.com{border-top-color:#e0a25c} }
+  .ans .mhead{font-weight:700; font-size:14px; margin:0 0 8px; display:flex; justify-content:space-between; align-items:baseline; gap:8px}
+  .ans .mgoal{font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); font-weight:700}
+  .ans p{font-size:14.5px; margin:0; color:var(--ink)}
+  .takeaway{
+    margin:18px 0 0; padding:16px 18px; border-radius:12px; background:var(--accent-soft);
+    border:1px solid var(--line); font-size:15.5px;
+  }
+  .takeaway strong{font-weight:700}
+  footer{margin:56px 0 0; padding-top:22px; border-top:1px solid var(--line); color:var(--faint); font-size:14px}
+  footer a{color:var(--soft)}
+  .dim{color:var(--faint)}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <p class="eyebrow">The Persona Card</p>
+  <h1>What&rsquo;s a persona?</h1>
+
+  <div class="defn">
+    <p class="oneliner">A persona is your idea of a person you&rsquo;d want to work with &mdash; written down as reusable data an AI advisor can put on.</p>
+    <p class="sub">It&rsquo;s not a character to chat with, and not a worker to hand tasks to. It&rsquo;s a <strong>colleague profile</strong>: what this advisor favors, how it thinks, and how it checks its facts. Putting on a persona doesn&rsquo;t make the AI know more &mdash; it selects which perspective and priorities your advisor brings. You pick the point of view; you stay the one making the call.</p>
+  </div>
+
+  <div class="thesis">
+    <p class="tag">The one idea</p>
+    <p class="big">A persona is a stance-selector, not a knowledge-amplifier.</p>
+    <p>A bias is a trade. Declaring it makes the trade visible &mdash; so you choose the perspective on purpose instead of getting a hidden default. The research backs the split, not a magic upgrade: adding a persona doesn&rsquo;t reliably make answers more factually accurate <span class="cite">(<a href="https://arxiv.org/abs/2311.10054" target="_blank" rel="noopener">Zheng et al., EMNLP 2024</a>)</span>, but personas <em>do</em> reliably steer perspective, priorities, and style <span class="cite">(<a href="https://arxiv.org/abs/2406.20094" target="_blank" rel="noopener">PersonaHub, 2024</a>)</span>. So a good persona stores <em>how to think and how to find out</em> &mdash; never the facts themselves.</p>
+  </div>
+
+  <h2>The schema, part by part</h2>
+  <p class="h2note">Five layers make up a persona. Each is a trade or a procedure, not a stored fact &mdash; tap any one to expand it.</p>
+
+  <p class="spine"><strong>The required spine:</strong> a name, when to reach for it, at least one declared bias, and at least one directive. Everything below builds on that floor.</p>
+
+  <details open>
+    <summary><span class="chev">&#9654;</span><span class="sm-txt"><span class="sm-name">Declared bias</span><span class="sm-gist">What the advisor favors on purpose &mdash; and what it gives up to favor it.</span></span></summary>
+    <div class="body">
+      <p>Instead of pretending to be neutral, a persona says out loud what it leans toward and <em>at whose expense</em> &mdash; &ldquo;favors X at the expense of Y.&rdquo; That&rsquo;s the honest part: every advisor has a slant, so the persona makes its slant a labeled choice you can accept or reject, rather than an invisible default.</p>
+      <p class="dim">This is the field that separates a persona from a generic &ldquo;act as an expert&rdquo; prompt.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="chev">&#9654;</span><span class="sm-txt"><span class="sm-name">Modes</span><span class="sm-gist">Named working moods that re-order the same advisor&rsquo;s priorities.</span></span></summary>
+    <div class="body">
+      <p>One persona can carry several modes. A mode doesn&rsquo;t change what the advisor knows &mdash; it changes <em>which goal wins</em> when goals collide. Same person, different working mood: dialed for reach in one mode, for loyalty in another.</p>
+      <p class="dim">Rule of thumb: if a mode would need its own knowledge or its own habits, it&rsquo;s not a mode anymore &mdash; it&rsquo;s a separate persona.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="chev">&#9654;</span><span class="sm-txt"><span class="sm-name">Directives</span><span class="sm-gist">If-then rules for a class of question &mdash; including what to find out <em>before</em> answering.</span></span></summary>
+    <div class="body">
+      <p>The heart of the schema. Each directive has three slots:</p>
+      <p class="flow"><span class="pill">trigger</span><span class="arrow">&rarr;</span><span class="pill">needs to know</span><span class="arrow">&rarr;</span><span class="pill">how to find out</span></p>
+      <p>&ldquo;When <em>this kind of ask</em> comes up &rarr; here&rsquo;s the gap I have to close first &rarr; here&rsquo;s how I close it.&rdquo; The last slot draws from a short list: <em>ask you, research it live, check a trusted source, or work it out from the conversation.</em></p>
+      <p class="dim">This is why a persona doesn&rsquo;t have to fake expertise. It carries a <em>procedure for getting the facts</em>, not a claim to already have them.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="chev">&#9654;</span><span class="sm-txt"><span class="sm-name">Cognitive patterns</span><span class="sm-gist">The advisor&rsquo;s habits of mind &mdash; the moves it reaches for by default.</span></span></summary>
+    <div class="body">
+      <p>Durable rules-of-thumb the advisor applies without being asked &mdash; for example, &ldquo;a piece lives or dies on its opening line.&rdquo; These are settled craft consensus, held on purpose and backed by a source.</p>
+      <p class="dim">Kept deliberately separate from anything researched live: patterns are the stable know-how; live facts are fetched fresh each time.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary><span class="chev">&#9654;</span><span class="sm-txt"><span class="sm-name">Grounding</span><span class="sm-gist">Where the facts actually come from &mdash; never the persona&rsquo;s own memory.</span></span></summary>
+    <div class="body">
+      <p>The persona stores <em>no</em> standing factual claims. Facts arrive through grounding: live research, sources you provide, or what you tell it in the moment. The overarching goal and audience come in as input, too &mdash; they&rsquo;re never baked in.</p>
+      <p class="dim">This is the thesis made concrete: because a persona can&rsquo;t be trusted to <em>know</em>, it&rsquo;s built to know <em>where to look.</em></p>
+    </div>
+  </details>
+
+  <h2>Worked example</h2>
+  <p class="h2note">A real persona from the library &mdash; the <strong>Content strategist</strong>, an advisor you pull aside for advice on what to make and how to shape it. First the schema filled in; then a demonstration.</p>
+
+  <div class="ex-card">
+    <p class="ex-name">Content strategist</p>
+    <p class="ex-when">Reach for it when: deciding what content to make, what angle to take, and how to shape it to land with a specific audience.</p>
+
+    <div class="field">
+      <p class="k">Declared bias</p>
+      <p class="v">Favors measuring against what&rsquo;s <em>working right now</em> over timeless taste, and <em>value to the audience</em> over the creator&rsquo;s own enrichment &mdash; at the cost of a recency bias it names openly. It advises on the work; it won&rsquo;t write your final draft or invent the creative leap for you.</p>
+    </div>
+
+    <div class="field">
+      <p class="k">Modes</p>
+      <div class="modes">
+        <span class="mode"><span class="mn">Engagement</span> <span class="md">&mdash; reach</span></span>
+        <span class="mode"><span class="mn">Community</span> <span class="md">&mdash; connection</span></span>
+        <span class="mode"><span class="mn">Brand-development</span> <span class="md">&mdash; positioning</span></span>
+        <span class="mode"><span class="mn">Explore</span> <span class="md">&mdash; learning</span></span>
+      </div>
+    </div>
+
+    <div class="field">
+      <p class="k">A directive</p>
+      <p class="v flow" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center">
+        <span class="pill">asked which hook works better</span><span class="arrow">&rarr;</span>
+        <span class="pill">the platform &amp; active mode</span><span class="arrow">&rarr;</span>
+        <span class="pill">research what&rsquo;s winning there now</span>
+      </p>
+      <p class="v dim" style="margin-top:8px">&mdash; never answered from memory, because those patterns date fast.</p>
+    </div>
+
+    <p class="demo-q"><span class="lbl">The demonstration</span>You ask the same question: &ldquo;Should I open my post with a bold, provocative hook?&rdquo;</p>
+
+    <div class="demo-grid">
+      <div class="ans eng">
+        <p class="mhead"><span>Engagement mode</span><span class="mgoal">goal: reach</span></p>
+        <p>Yes &mdash; lead with the sharpest version. Let&rsquo;s look at which openers are landing on this platform this week and model yours on the winners. A strong hook earns the quick yes; the click is the job.</p>
+      </div>
+      <div class="ans com">
+        <p class="mhead"><span>Community mode</span><span class="mgoal">goal: loyalty</span></p>
+        <p>Careful &mdash; an engaged community bristles at a hook that&rsquo;s louder than your usual voice. Match the opener to how you already sound. Protect the voice over the reach tactic; don&rsquo;t force it out of character.</p>
+      </div>
+    </div>
+
+    <div class="takeaway">
+      <strong>Notice what changed and what didn&rsquo;t.</strong> Same question, same knowledge, opposite advice. The persona didn&rsquo;t get smarter between the two answers &mdash; the mode changed <em>which goal wins</em>, so it changed the recommendation. That&rsquo;s stance selection. And you still decide which goal you actually want &mdash; the advisor makes the trade visible; you make the call.
+    </div>
+  </div>
+
+  <footer>
+    <p>Part of a personal <strong>persona library</strong> &mdash; a set of explicitly-biased advisor profiles an AI can assume. Sources cited link to primary research; interpretation is the author&rsquo;s own. Built by <a href="https://github.com/chzylee" target="_blank" rel="noopener">chzylee</a>.</p>
+  </footer>
+
+</main>
+</body>
+</html>
